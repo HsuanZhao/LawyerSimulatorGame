@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>律师人生模拟器 · 结局丰富版</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #1a1a2e;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 820px;
+            width: 100%;
+            background: #16213e;
+            border-radius: 32px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            border: 1px solid #0f3460;
+        }
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 28px;
+            color: #e0e9ff;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .subhead {
+            text-align: center;
+            color: #8a9bc0;
+            font-size: 14px;
+            margin-bottom: 22px;
+            border-bottom: 1px dashed #2a3a5e;
+            padding-bottom: 14px;
+        }
+        .status-bar {
+            background: #0f1b33;
+            border-radius: 18px;
+            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px 12px;
+            margin-bottom: 18px;
+            border: 1px solid #253b66;
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #c8d6f0;
+            justify-content: flex-start;
+        }
+        .stat-item .label { color: #7b8db8; font-weight: 300; }
+        .stat-item .value { font-weight: 600; min-width: 28px; text-align: center; }
+        .stat-item .value.high { color: #7ddfb0; }
+        .stat-item .value.mid { color: #f7d98a; }
+        .stat-item .value.low { color: #f58a8a; }
+
+        .log-box {
+            background: #0a1428;
+            border-radius: 18px;
+            padding: 16px 18px;
+            min-height: 200px;
+            max-height: 280px;
+            overflow-y: auto;
+            border: 1px solid #1f3260;
+            margin-bottom: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #d4def7;
+            scroll-behavior: smooth;
+        }
+        .log-box::-webkit-scrollbar { width: 4px; }
+        .log-box::-webkit-scrollbar-track { background: #0a1428; }
+        .log-box::-webkit-scrollbar-thumb { background: #3a5a8a; border-radius: 8px; }
+        .log-entry {
+            padding: 2px 0;
+            border-bottom: 1px solid #182544;
+        }
+        .log-entry .year-tag { color: #f7d98a; font-weight: 600; margin-right: 8px; }
+        .log-entry .bad { color: #f58a8a; }
+        .log-entry .good { color: #7ddfb0; }
+        .log-entry .funny { color: #b8b0ff; }
+        .log-entry .milestone { color: #ffd966; font-weight: 600; background: #2a3a5e; padding: 0 6px; border-radius: 12px; }
+        .action-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 10px 0 6px;
+        }
+        .btn {
+            background: #1f3460;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #eef3ff;
+            cursor: pointer;
+            transition: all .2s;
+            box-shadow: 0 4px 0 #0c1830;
+            flex: 1 1 auto;
+            min-width: 100px;
+            letter-spacing: .5px;
+        }
+        .btn:hover { background: #2a427a; transform: translateY(-2px); box-shadow: 0 6px 0 #0c1830; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0c1830; }
+        .btn-primary { background: #3b5e9e; box-shadow: 0 4px 0 #1f3260; }
+        .btn-primary:hover { background: #4a72b8; }
+        .btn-danger { background: #8f3a4a; box-shadow: 0 4px 0 #55222b; }
+        .btn-danger:hover { background: #b04a5a; }
+        .btn-success { background: #2a7a5a; box-shadow: 0 4px 0 #154a34; }
+        .btn-success:hover { background: #369a72; }
+        .btn-warning { background: #b8862a; box-shadow: 0 4px 0 #6e4f1a; }
+        .btn-warning:hover { background: #d9a33a; }
+        .btn:disabled { opacity: .4; transform: none; box-shadow: 0 4px 0 #0c1830; pointer-events: none; }
+        .allocate-panel {
+            background: #0f1b33;
+            border-radius: 18px;
+            padding: 18px 16px;
+            border: 1px solid #253b66;
+            margin-bottom: 16px;
+        }
+        .allocate-title {
+            color: #b8c8f0;
+            font-weight: 600;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .allocate-title span {
+            background: #1f3260;
+            padding: 2px 16px;
+            border-radius: 40px;
+            font-size: 15px;
+            color: #f7d98a;
+        }
+        .attr-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 4px;
+            border-bottom: 1px solid #1a294a;
+        }
+        .attr-row:last-child { border-bottom: none; }
+        .attr-name { color: #c8d6f0; font-weight: 500; width: 70px; font-size: 15px; }
+        .attr-control { display: flex; align-items: center; gap: 10px; }
+        .attr-control button {
+            background: #253b66;
+            border: none;
+            color: #eef3ff;
+            width: 30px;
+            height: 30px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .1s;
+            line-height: 1;
+        }
+        .attr-control button:hover { background: #3a5a8a; }
+        .attr-control button:disabled { opacity: .25; pointer-events: none; }
+        .attr-value { min-width: 32px; text-align: center; font-weight: 700; font-size: 18px; color: #f0f4ff; }
+        .attr-desc { font-size: 12px; color: #6d81ad; width: 90px; text-align: right; }
+        .start-btn-wrap { text-align: center; margin-top: 14px; }
+        .affix-panel {
+            background: #0f1b33;
+            border-radius: 18px;
+            padding: 18px 16px;
+            border: 1px solid #253b66;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .affix-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            color: #b8c8f0;
+        }
+        .affix-header .selected-info {
+            font-size: 14px;
+            background: #1f3260;
+            padding: 2px 14px;
+            border-radius: 40px;
+        }
+        .affix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+            gap: 12px;
+        }
+        .affix-card {
+            background: #0a1428;
+            border: 2px solid #2a3a5e;
+            border-radius: 14px;
+            padding: 12px 12px 10px;
+            cursor: pointer;
+            transition: all .15s;
+            color: #ffffff;
+        }
+        .affix-card:hover { transform: scale(1.02); border-color: #4a6a9a; }
+        .affix-card.selected { border-color: #f7d98a; background: #1a294a; }
+        .affix-card .affix-name { font-weight: 700; font-size: 16px; display: flex; justify-content: space-between; color: #fff; }
+        .affix-card .affix-desc { font-size: 13px; color: #c0c8e0; margin-top: 4px; }
+        .affix-card .affix-level { font-size: 12px; padding: 0 8px; border-radius: 30px; background: #1f2a4a; color: #fff; }
+        .level-1 { border-color: #8a9ba0; }
+        .level-1 .affix-level { background: #5a6a7a; }
+        .level-2 { border-color: #5a9a6a; }
+        .level-2 .affix-level { background: #2a6a3a; }
+        .level-3 { border-color: #4a7aba; }
+        .level-3 .affix-level { background: #1a4a8a; }
+        .level-4 { border-color: #9a5aba; }
+        .level-4 .affix-level { background: #6a2a8a; }
+        .level-5 { border-color: #da8a2a; }
+        .level-5 .affix-level { background: #8a5a1a; }
+        .affix-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .ending-box {
+            background: #1f1428;
+            border: 2px solid #8f3a4a;
+            border-radius: 18px;
+            padding: 16px;
+            margin: 8px 0 12px;
+            color: #f5d0d0;
+            text-align: center;
+        }
+        .ending-box .big { font-size: 26px; font-weight: 700; }
+        .footer-note {
+            text-align: center;
+            color: #6d81ad;
+            font-size: 13px;
+            margin-top: 16px;
+            border-top: 1px solid #1f2a4a;
+            padding-top: 14px;
+            min-height: 40px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .stat-item { font-size: 12px; }
+            .attr-name { width: 56px; font-size: 13px; }
+            .attr-desc { width: 60px; font-size: 10px; }
+            .btn { font-size: 14px; padding: 8px 14px; min-width: 70px; }
+            .log-box { min-height: 140px; max-height: 200px; font-size: 14px; }
+            .affix-grid { grid-template-columns: 1fr 1fr; }
+            .status-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h1>⚖️ 律师人生模拟器</h1>
+        <div class="subhead">「劝人学法，千刀万剐」· 但来都来了</div>
+
+        <div class="status-bar" id="statusBar">
+            <div class="stat-item"><span class="label">📅 年龄</span> <span class="value" id="ageDisplay">0</span></div>
+            <div class="stat-item"><span class="label">🏠 家世</span> <span class="value" id="familyDisplay">5</span></div>
+            <div class="stat-item"><span class="label">😎 相貌</span> <span class="value" id="looksDisplay">5</span></div>
+            <div class="stat-item"><span class="label">🧠 智商</span> <span class="value" id="iqDisplay">5</span></div>
+            <div class="stat-item"><span class="label">❤️ 健康</span> <span class="value" id="healthDisplay">5</span></div>
+            <div class="stat-item"><span class="label">🍀 运气</span> <span class="value" id="luckDisplay">5</span></div>
+            <div class="stat-item"><span class="label">💬 情商</span> <span class="value" id="eqDisplay">5</span></div>
+            <div class="stat-item"><span class="label">💰 财富</span> <span class="value" id="wealthDisplay">5</span></div>
+        </div>
+
+        <div class="log-box" id="logBox">
+            <div class="log-entry">🎓 欢迎来到律师人生模拟器！</div>
+            <div class="log-entry">📌 分配属性点，然后选择词缀，开启你的「法海无涯」之旅</div>
+        </div>
+
+        <!-- 加点面板 -->
+        <div class="allocate-panel" id="allocatePanel">
+            <div class="allocate-title">
+                <span>⚡ 分配属性点</span>
+                <span id="remainPoints">剩余 10</span>
+            </div>
+            <div id="attrList"></div>
+            <div class="start-btn-wrap">
+                <button class="btn btn-success" id="startGameBtn">🚀 下一步 · 选择词缀</button>
+            </div>
+        </div>
+
+        <!-- 词缀选择面板 -->
+        <div class="affix-panel" id="affixPanel">
+            <div class="affix-header">
+                <span>✨ 从以下词缀中选择 <strong>3</strong> 个</span>
+                <span class="selected-info" id="selectedCount">已选 0/3</span>
+            </div>
+            <div class="affix-grid" id="affixGrid"></div>
+            <div class="affix-actions">
+                <button class="btn btn-warning" id="refreshAffixBtn">🔄 刷新词缀</button>
+                <button class="btn btn-success" id="confirmAffixBtn">✅ 确认选择</button>
+            </div>
+        </div>
+
+        <!-- 游戏操作按钮 -->
+        <div class="action-area" id="actionArea" style="display:none;">
+            <button class="btn btn-primary" id="nextYearBtn">📅 下一年</button>
+            <button class="btn btn-danger" id="resetBtn">🔄 重开</button>
+        </div>
+
+        <div class="footer-note" id="footerNote">💡 温馨提示：律师的头发和发际线，总有一个先离开你。</div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ========== 随机提示语 ==========
+            const TIPS = [
+                "💡 温馨提示：律师的头发和发际线，总有一个先离开你。",
+                "⚡ 牢记：当事人说的‘简单案子’，往往是最复杂的。",
+                "📢 红圈所的标配：24小时待机，30岁秃头，40岁退休（或猝死）。",
+                "🍵 养生建议：喝枸杞茶不如早点睡觉，但你能早睡吗？",
+                "📱 小红书爆款文案：‘今天又是被甲方气到的一天呢～’",
+                "🧠 智商决定你能否通过司考，情商决定你能活到第几集。",
+                "🏠 家里有矿的，可以直接跳过打工阶段，直接当合伙人。",
+                "🎯 考研、出国、司考，三条路，条条通往‘打工’的终点。",
+                "💀 死亡原因排行榜：过劳 > 被当事人气死 > 笑死在法庭上。",
+                "📚 法条背得滚瓜烂熟，但依然写不好一份律师函。",
+                "💸 律师费：赢了官司你嫌贵，输了官司你嫌我菜。",
+                "🎭 当事人：‘律师，你一定要帮我主持公道！’ 你：‘好的，请先付咨询费。’",
+                "🏥 每年体检不是怕死，是怕死得太突然。",
+                "🥗 规律饮食，让你的肝脏多陪你几年。",
+                "🏃 坚持健身，让你在加班时多撑一会儿。",
+                "😴 早睡早起，是律师最奢侈的梦想。",
+                "💰 财富自由是律师的终极幻想，但大部分人只实现了‘发际线自由’。",
+                "📈 涨薪？不如涨工作量来得实在。",
+            ];
+
+            // ========== 词缀库 ==========
+            const AFFIX_POOL = [];
+            const affixTemplates = [
+                { name: '🧠 法学学霸', desc: '智商+1，司考+2', level: 3, effect: { attr: { iq: 1 }, barBonus: 2 } },
+                { name: '🍀 锦鲤体质', desc: '运气+2，考研+2', level: 4, effect: { attr: { luck: 2 }, postgradBonus: 2 } },
+                { name: '💪 铁人律师', desc: '健康+2，加班不伤', level: 3, effect: { attr: { health: 2 } } },
+                { name: '👔 西装暴徒', desc: '相貌+2，情商+1', level: 2, effect: { attr: { looks: 2, eq: 1 } } },
+                { name: '🏠 家里有矿', desc: '家世+2，留学要求-2', level: 4, effect: { attr: { family: 2 }, familyReqBonus: 2 } },
+                { name: '📚 卷王之王', desc: '智商+3，健康-1', level: 3, effect: { attr: { iq: 3, health: -1 } } },
+                { name: '😎 社交牛逼症', desc: '情商+3，相貌+1', level: 3, effect: { attr: { eq: 3, looks: 1 } } },
+                { name: '🎯 司考达人', desc: '司考+4', level: 4, effect: { barBonus: 4 } },
+                { name: '🎓 考研收割机', desc: '考研+4', level: 4, effect: { postgradBonus: 4 } },
+                { name: '💀 熬夜冠军', desc: '健康-2，智商+2，司考+1', level: 2, effect: { attr: { health: -2, iq: 2 }, barBonus: 1 } },
+                { name: '🌈 天选之子', desc: '全属性+1，司考+2，考研+2', level: 5, effect: { attr: { iq: 1, luck: 1, health: 1, eq: 1, looks: 1, family: 1, wealth: 1 }, barBonus: 2, postgradBonus: 2 } },
+                { name: '🕊️ 佛系青年', desc: '健康+1，运气+1', level: 2, effect: { attr: { health: 1, luck: 1 } } },
+                { name: '💼 实习狂魔', desc: '实习期自动转正', level: 3, effect: { fastTrack: true } },
+                { name: '📱 小红书达人', desc: '情商+1，事件额外运气+1', level: 2, effect: { attr: { eq: 1 }, luckPerEvent: 1 } },
+                { name: '🧘 冥想大师', desc: '每年健康+1', level: 3, effect: { healthRegen: 1 } },
+                { name: '🤝 人脉王', desc: '家世+1，社交事件情商+1', level: 3, effect: { attr: { family: 1 }, eqPerSocial: 1 } },
+                { name: '🎭 戏精本精', desc: '情商+2，搞笑事件增加', level: 2, effect: { attr: { eq: 2 }, funnyBonus: true } },
+                { name: '💸 月光族', desc: '运气-1，家世+1', level: 1, effect: { attr: { luck: -1, family: 1 } } },
+                { name: '📉 非洲酋长', desc: '运气-2，其他+1', level: 2, effect: { attr: { luck: -2, iq: 1, eq: 1 } } },
+                { name: '🧟 加班僵尸', desc: '健康-1，智商+2，司考+1', level: 2, effect: { attr: { health: -1, iq: 2 }, barBonus: 1 } },
+                // ---- 地域与亲戚 ----
+                { name: '🏙️ 京城户口', desc: '出生在北京，教育资源优厚，高考+2', level: 3, effect: { birthplace: '北京', eduBonus: 2 } },
+                { name: '🌆 魔都土著', desc: '出生在上海，视野开阔，情商+1', level: 3, effect: { birthplace: '上海', attr: { eq: 1 } } },
+                { name: '🌉 湾区精英', desc: '出生在广深，商业头脑+1，家世+1', level: 3, effect: { birthplace: '广深', attr: { family: 1, eq: 1 } } },
+                { name: '⛰️ 山河四省人', desc: '出生在河南/河北/山西/山东，高考地狱模式，但坚韧+2', level: 2, effect: { birthplace: '山河四省', attr: { health: 2, iq: 1 }, eduPenalty: 2 } },
+                { name: '🏞️ 普通地区', desc: '出生在普通省份，平平无奇', level: 1, effect: { birthplace: '普通' } },
+                { name: '👮 公检法世家', desc: '家里有公检法亲戚，司考+3，实习机会+1', level: 4, effect: { hasRelative: true, barBonus: 3 } },
+                { name: '⚖️ 法官亲属', desc: '亲戚是法官，司考+2，情商+1', level: 3, effect: { hasRelative: true, barBonus: 2, attr: { eq: 1 } } },
+                { name: '📜 律师家族', desc: '家族都是律师，司考+1，家世+2', level: 3, effect: { hasRelative: true, barBonus: 1, attr: { family: 2 } } },
+                { name: '👨‍⚖️ 检察院背景', desc: '亲戚在检察院，司考+2，运气+1', level: 3, effect: { hasRelative: true, barBonus: 2, attr: { luck: 1 } } },
+                // ---- 健康词缀 ----
+                { name: '🏥 每年体检', desc: '健康+1，每年健康+1，死亡风险-1', level: 3, effect: { attr: { health: 1 }, healthRegen: 1, reduceDeathRisk: 1 } },
+                { name: '🥗 规律饮食', desc: '健康+2，运气+1', level: 2, effect: { attr: { health: 2, luck: 1 } } },
+                { name: '🏃 坚持健身', desc: '健康+2，相貌+1', level: 3, effect: { attr: { health: 2, looks: 1 } } },
+                { name: '😴 早睡早起', desc: '健康+1，智商+1', level: 2, effect: { attr: { health: 1, iq: 1 } } },
+                { name: '🧬 长寿基因', desc: '健康+2，每年健康+1，死亡风险-2', level: 5, effect: { attr: { health: 2 }, healthRegen: 1, reduceDeathRisk: 2 } },
+                { name: '🧘 正念冥想', desc: '健康+1，情商+1，压力-1', level: 2, effect: { attr: { health: 1, eq: 1 } } },
+                { name: '🍎 健康饮食', desc: '健康+1，运气+1，死亡风险-1', level: 3, effect: { attr: { health: 1, luck: 1 }, reduceDeathRisk: 1 } },
+                // ---- 财富词缀 ----
+                { name: '💰 财神眷顾', desc: '财富+3，运气+1', level: 4, effect: { attr: { wealth: 3, luck: 1 } } },
+                { name: '💸 投资鬼才', desc: '财富+2，智商+1', level: 3, effect: { attr: { wealth: 2, iq: 1 } } },
+                { name: '🏦 银行家之子', desc: '家世+2，财富+2', level: 3, effect: { attr: { family: 2, wealth: 2 } } },
+                { name: '🎰 赌徒心理', desc: '财富±3（随机），运气-1', level: 2, effect: { attr: { luck: -1 }, gambleWealth: 3 } },
+                // ---- 特殊词缀 ----
+                { name: '⚡ 命带七杀', desc: '运气+2，司考必过（司考+10）', level: 4, effect: { attr: { luck: 2 }, barBonus: 10 } },
+                { name: '🕵️ 神秘客户', desc: '获得一笔横财（财富+5），但运气大幅下降（运气-3）', level: 3, effect: { attr: { wealth: 5, luck: -3 } } },
+                { name: '📱 网红律师', desc: '情商+2，财富+1（接广告）', level: 3, effect: { attr: { eq: 2, wealth: 1 } } },
+                { name: '🎤 脱口秀达人', desc: '情商+3，运气-1（得罪甲方）', level: 2, effect: { attr: { eq: 3, luck: -1 } } },
+                { name: '🧳 空中飞人', desc: '健康-1，财富+2（出差补贴）', level: 2, effect: { attr: { health: -1, wealth: 2 } } },
+                // ---- 看破红尘（暗金，描述不剧透） ----
+                { name: '🪷 尘缘未了', desc: '暗金词缀 · 世间万事，皆有定数', level: 5, effect: { redDust: true } },
+            ];
+            function generateAffixPool() {
+                const pool = [];
+                affixTemplates.forEach((t, idx) => {
+                    let level = t.level || rand(1, 4);
+                    if (level > 5) level = 5;
+                    if (level < 1) level = 1;
+                    pool.push({ id: idx, name: t.name, desc: t.desc || '', level: level, effect: t.effect || {} });
+                });
+                while (pool.length < 130) {
+                    const level = rand(1, 5);
+                    const names = ['🧠 聪明绝顶', '💪 强壮如牛', '😎 颜值担当', '🍀 好运连连', '💬 口若悬河',
+                        '🏠 家财万贯', '📚 学富五车', '🎯 目标明确', '🧘 心态平和', '💼 事业心强',
+                        '🌊 海纳百川', '⚡ 雷厉风行', '💎 高贵典雅', '🧙 神秘莫测', '🎭 千面娇娃',
+                        '📱 网络达人', '🍵 养生专家', '🎨 艺术气质', '🏃 运动健将', '🎵 音乐细胞',
+                        '💰 理财高手', '📈 股票大神', '🏪 创业先锋', '🎓 学霸附体', '🍀 欧皇附体'
+                    ];
+                    const name = pick(names);
+                    const attrKeys = ['iq', 'luck', 'health', 'looks', 'eq', 'family', 'wealth'];
+                    const key1 = pick(attrKeys);
+                    const val1 = rand(1, 2);
+                    const key2 = pick(attrKeys.filter(k => k !== key1));
+                    const val2 = rand(1, 2);
+                    const effect = { attr: {} };
+                    effect.attr[key1] = val1;
+                    if (Math.random() > 0.5) effect.attr[key2] = val2;
+                    if (Math.random() > 0.7) effect.barBonus = rand(1, 2);
+                    if (Math.random() > 0.7) effect.postgradBonus = rand(1, 2);
+                    if (Math.random() < 0.1) {
+                        effect.attr.health = (effect.attr.health || 0) + 1;
+                        effect.reduceDeathRisk = 1;
+                    }
+                    if (Math.random() < 0.1) {
+                        effect.attr.wealth = (effect.attr.wealth || 0) + 1;
+                    }
+                    const desc = `${key1}+${val1}` + (effect.attr[key2] ? `, ${key2}+${val2}` : '') +
+                        (effect.barBonus ? `, 司考+${effect.barBonus}` : '') +
+                        (effect.postgradBonus ? `, 考研+${effect.postgradBonus}` : '') +
+                        (effect.reduceDeathRisk ? `, 死亡风险-${effect.reduceDeathRisk}` : '');
+                    pool.push({ id: pool.length, name: name, desc: desc, level: level, effect: effect });
+                }
+                return pool;
+            }
+            const FULL_AFFIX_POOL = generateAffixPool();
+
+            function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+            function pick(arr) { return arr[rand(0, arr.length - 1)]; }
+
+            // ========== 游戏状态 ==========
+            let state = {
+                age: 0,
+                family: 5,
+                looks: 5,
+                iq: 5,
+                health: 5,
+                luck: 5,
+                eq: 5,
+                wealth: 5,
+                isGameOver: false,
+                isStarted: false,
+                totalPoints: 10,
+                usedPoints: 0,
+                logEntries: [],
+                lastEventIndex: -1,
+                milestoneTriggered: { 6: false, 12: false, 15: false, 18: false },
+                barPassed: false,
+                barPassYear: 0,
+                lawyerTriggered: false,
+                university: '',
+                choiceMade: false,
+                isAbroad: false,
+                isPostgrad: false,
+                postgradAttempts: 0,
+                postgradPassed: false,
+                postgradSchool: '',
+                selectedAffixes: [],
+                affixEffects: {},
+                careerStatus: 'student',
+                triggeredEventIds: new Set(),
+                hasQuit: false,
+                birthplace: '普通',
+                hasRelative: false,
+                eduBonus: 0,
+                eduPenalty: 0,
+                redDust: false,
+                overtimeCount: 0,
+                illnessCount: 0,
+                traumaCount: 0,
+            };
+
+            // DOM
+            const $ = (id) => document.getElementById(id);
+            const ageDisplay = $('ageDisplay');
+            const familyDisplay = $('familyDisplay');
+            const looksDisplay = $('looksDisplay');
+            const iqDisplay = $('iqDisplay');
+            const healthDisplay = $('healthDisplay');
+            const luckDisplay = $('luckDisplay');
+            const eqDisplay = $('eqDisplay');
+            const wealthDisplay = $('wealthDisplay');
+            const logBox = $('logBox');
+            const allocatePanel = $('allocatePanel');
+            const affixPanel = $('affixPanel');
+            const actionArea = $('actionArea');
+            const attrList = $('attrList');
+            const remainPointsSpan = $('remainPoints');
+            const startBtn = $('startGameBtn');
+            const nextBtn = $('nextYearBtn');
+            const resetBtn = $('resetBtn');
+            const affixGrid = $('affixGrid');
+            const selectedCountSpan = $('selectedCount');
+            const refreshAffixBtn = $('refreshAffixBtn');
+            const confirmAffixBtn = $('confirmAffixBtn');
+            const footerNote = $('footerNote');
+
+            function showRandomTip() { footerNote.textContent = pick(TIPS); }
+            showRandomTip();
+
+            const ATTRS = [
+                { key: 'family', label: '🏠 家世', desc: '人脉/资源' },
+                { key: 'looks', label: '😎 相貌', desc: '第一印象' },
+                { key: 'iq', label: '🧠 智商', desc: '学习/逻辑' },
+                { key: 'health', label: '❤️ 健康', desc: '生命线' },
+                { key: 'luck', label: '🍀 运气', desc: '玄学' },
+                { key: 'eq', label: '💬 情商', desc: '社交/客户' },
+                { key: 'wealth', label: '💰 财富', desc: '经济实力' },
+            ];
+
+            let currentAffixOptions = [];
+            let selectedAffixIds = [];
+
+            // ========== UI更新 ==========
+            function updateStatus() {
+                ageDisplay.textContent = state.age;
+                familyDisplay.textContent = state.family;
+                looksDisplay.textContent = state.looks;
+                iqDisplay.textContent = state.iq;
+                healthDisplay.textContent = state.health;
+                luckDisplay.textContent = state.luck;
+                eqDisplay.textContent = state.eq;
+                wealthDisplay.textContent = state.wealth;
+                [healthDisplay, luckDisplay, wealthDisplay].forEach(el => {
+                    const v = parseInt(el.textContent);
+                    el.className = 'value' + (v >= 7 ? ' high' : v >= 4 ? ' mid' : ' low');
+                });
+            }
+
+            function addLog(text, cls = '') {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry' + (cls ? ' ' + cls : '');
+                const yearTag = document.createElement('span');
+                yearTag.className = 'year-tag';
+                yearTag.textContent = `[${state.age}岁]`;
+                entry.appendChild(yearTag);
+                const textSpan = document.createElement('span');
+                textSpan.innerHTML = text;
+                entry.appendChild(textSpan);
+                logBox.appendChild(entry);
+                logBox.scrollTop = logBox.scrollHeight;
+                state.logEntries.push({ text, cls, age: state.age });
+            }
+
+            function clearLog() {
+                logBox.innerHTML = '';
+                state.logEntries = [];
+            }
+
+            // ========== 加点 ==========
+            function renderAllocate() {
+                let html = '';
+                ATTRS.forEach(attr => {
+                    const val = state[attr.key];
+                    html += `
+                        <div class="attr-row">
+                            <span class="attr-name">${attr.label}</span>
+                            <div class="attr-control">
+                                <button data-attr="${attr.key}" data-dir="-1" ${state.usedPoints <= 0 || val <= 1 ? 'disabled' : ''}>−</button>
+                                <span class="attr-value">${val}</span>
+                                <button data-attr="${attr.key}" data-dir="1" ${state.usedPoints >= state.totalPoints || val >= 10 ? 'disabled' : ''}>+</button>
+                            </div>
+                            <span class="attr-desc">${attr.desc}</span>
+                        </div>
+                    `;
+                });
+                attrList.innerHTML = html;
+                remainPointsSpan.textContent = `剩余 ${state.totalPoints - state.usedPoints}`;
+                document.querySelectorAll('.attr-control button').forEach(btn => {
+                    btn.onclick = function(e) {
+                        e.stopPropagation();
+                        const key = this.dataset.attr;
+                        const dir = parseInt(this.dataset.dir);
+                        if (dir === 1 && state.usedPoints >= state.totalPoints) return;
+                        if (dir === -1 && state[key] <= 1) return;
+                        if (dir === 1 && state[key] >= 10) return;
+                        state[key] += dir;
+                        state.usedPoints += dir;
+                        renderAllocate();
+                        updateStatus();
+                    };
+                });
+            }
+
+            // ========== 词缀界面 ==========
+            function renderAffixes() {
+                let html = '';
+                currentAffixOptions.forEach((affix, idx) => {
+                    const isSelected = selectedAffixIds.includes(affix.id);
+                    const levelClass = 'level-' + affix.level;
+                    const levelNames = ['', '白', '绿', '蓝', '紫', '暗金'];
+                    const selectedClass = isSelected ? 'selected' : '';
+                    html += `
+                        <div class="affix-card ${levelClass} ${selectedClass}" data-id="${affix.id}" data-idx="${idx}">
+                            <div class="affix-name">
+                                <span>${affix.name}</span>
+                                <span class="affix-level">${levelNames[affix.level]}</span>
+                            </div>
+                            <div class="affix-desc">${affix.desc}</div>
+                        </div>
+                    `;
+                });
+                affixGrid.innerHTML = html;
+                selectedCountSpan.textContent = `已选 ${selectedAffixIds.length}/3`;
+                document.querySelectorAll('.affix-card').forEach(card => {
+                    card.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        toggleAffix(id);
+                    });
+                });
+            }
+
+            function toggleAffix(id) {
+                const idx = selectedAffixIds.indexOf(id);
+                if (idx >= 0) {
+                    selectedAffixIds.splice(idx, 1);
+                } else {
+                    if (selectedAffixIds.length >= 3) { alert('最多选3个'); return; }
+                    selectedAffixIds.push(id);
+                }
+                renderAffixes();
+            }
+
+            function refreshAffixes() {
+                const shuffled = [...FULL_AFFIX_POOL].sort(() => Math.random() - 0.5);
+                currentAffixOptions = shuffled.slice(0, 10);
+                selectedAffixIds = [];
+                renderAffixes();
+            }
+
+            function applyAffixEffects() {
+                const selected = currentAffixOptions.filter(a => selectedAffixIds.includes(a.id));
+                state.selectedAffixes = selected;
+                const merged = { attr: {}, barBonus: 0, postgradBonus: 0, healthRegen: 0, fastTrack: false, familyReqBonus: 0,
+                    birthplace: null, hasRelative: false, eduBonus: 0, eduPenalty: 0, reduceDeathRisk: 0, redDust: false };
+                selected.forEach(a => {
+                    const eff = a.effect;
+                    if (eff.attr) {
+                        for (const [key, val] of Object.entries(eff.attr)) {
+                            if (merged.attr[key]) merged.attr[key] += val;
+                            else merged.attr[key] = val;
+                        }
+                    }
+                    if (eff.barBonus) merged.barBonus += eff.barBonus;
+                    if (eff.postgradBonus) merged.postgradBonus += eff.postgradBonus;
+                    if (eff.healthRegen) merged.healthRegen += eff.healthRegen;
+                    if (eff.fastTrack) merged.fastTrack = true;
+                    if (eff.familyReqBonus) merged.familyReqBonus += eff.familyReqBonus;
+                    if (eff.birthplace) merged.birthplace = eff.birthplace;
+                    if (eff.hasRelative) merged.hasRelative = true;
+                    if (eff.eduBonus) merged.eduBonus += eff.eduBonus;
+                    if (eff.eduPenalty) merged.eduPenalty += eff.eduPenalty;
+                    if (eff.reduceDeathRisk) merged.reduceDeathRisk += eff.reduceDeathRisk;
+                    if (eff.redDust) merged.redDust = true;
+                });
+                if (merged.attr) {
+                    for (const [key, val] of Object.entries(merged.attr)) {
+                        if (state.hasOwnProperty(key)) {
+                            state[key] = clamp(state[key] + val, 1, 10);
+                        }
+                    }
+                }
+                if (merged.birthplace) state.birthplace = merged.birthplace;
+                if (merged.hasRelative) state.hasRelative = true;
+                state.eduBonus = merged.eduBonus;
+                state.eduPenalty = merged.eduPenalty;
+                state.redDust = merged.redDust;
+                state.affixEffects = merged;
+                updateStatus();
+                if (selected.length > 0) {
+                    const names = selected.map(a => a.name).join('、');
+                    addLog(`✨ 选择了词缀：${names}`, 'milestone');
+                }
+                const placeMap = { '北京':'北京', '上海':'上海', '广深':'广深', '山河四省':'山河四省', '普通':'普通地区' };
+                addLog(`📍 出生地：${placeMap[state.birthplace] || state.birthplace}`, '');
+                addLog(`👮 公检法亲戚：${state.hasRelative ? '有' : '无'}`, '');
+                if (merged.reduceDeathRisk > 0) {
+                    addLog(`🛡️ 死亡风险降低 ${merged.reduceDeathRisk} 点`, 'good');
+                }
+            }
+
+            function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+            // ========== 游戏逻辑 ==========
+            function applyEffect(effect) {
+                if (!effect) return false;
+                let changed = false;
+                for (const [key, delta] of Object.entries(effect)) {
+                    if (state.hasOwnProperty(key) && typeof state[key] === 'number') {
+                        const old = state[key];
+                        state[key] = clamp(state[key] + delta, 1, 10);
+                        if (state[key] !== old) changed = true;
+                    }
+                }
+                state.health = clamp(state.health, 1, 10);
+                state.wealth = clamp(state.wealth, 1, 10);
+                return changed;
+            }
+
+            // 司考
+            function handleBarExam() {
+                let score = state.iq + state.luck + rand(0, 3) + (state.affixEffects.barBonus || 0);
+                if (state.hasRelative) score += 1;
+                let passed = score >= 13;
+                if (passed) {
+                    state.barPassed = true;
+                    state.barPassYear = state.age;
+                    addLog('⚖️ 司法考试通过！你开始为期一年的实习。', 'milestone');
+                    applyEffect({ iq: 1, luck: 1, eq: 1 });
+                } else {
+                    addLog('📉 司法考试未通过，明年再战！', 'bad');
+                    applyEffect({ health: -1, luck: -1 });
+                }
+            }
+
+            // 考研
+            function tryPostgrad() {
+                if (state.postgradPassed) return;
+                if (state.postgradAttempts >= 2) {
+                    addLog('📉 考研两次均失败，你决定放弃，安心工作。', 'bad');
+                    state.isPostgrad = false;
+                    return;
+                }
+                state.postgradAttempts++;
+                const bonus = state.affixEffects.postgradBonus || 0;
+                const score = state.iq + state.luck + rand(0, 2) + bonus;
+                if (score >= 12) {
+                    state.postgradPassed = true;
+                    state.postgradSchool = 'good';
+                    addLog('🎓 你成功考上名校研究生！学历镀金，未来可期。', 'milestone');
+                    applyEffect({ iq: 2, eq: 2, luck: 1 });
+                } else if (score >= 8) {
+                    state.postgradPassed = true;
+                    state.postgradSchool = 'normal';
+                    addLog('🎓 你考上本校研究生，感觉和本科没啥区别，有点后悔。', 'funny');
+                    applyEffect({ iq: 1, luck: 1 });
+                } else {
+                    addLog('📚 考研失利，你安慰自己“条条大路通罗马”。', 'bad');
+                    applyEffect({ health: -1, luck: -1 });
+                    if (state.postgradAttempts >= 2) {
+                        addLog('💔 两次考研失败，你决定放弃，直接工作。', 'bad');
+                        state.isPostgrad = false;
+                    }
+                }
+                updateStatus();
+                if (state.health <= 0) { state.health = 0; gameOver('death'); }
+            }
+
+            // 22岁选择
+            function handleChoice22() {
+                if (state.choiceMade) return;
+                state.choiceMade = true;
+                const req = 8 - (state.affixEffects.familyReqBonus || 0);
+                if (state.family >= req) {
+                    state.isAbroad = true;
+                    addLog('✈️ 你决定出国留学，家里有矿就是任性。', 'milestone');
+                    state.age += 2;
+                    addLog('🌍 留学归来，你获得红圈所offer，成为授薪律师。虽然还是打工，但起薪高啊。', 'milestone');
+                    state.barPassed = true;
+                    state.lawyerTriggered = true;
+                    state.careerStatus = 'employed';
+                    applyEffect({ iq: 2, eq: 2, luck: 1, wealth: 1 });
+                    state.isAbroad = false;
+                    updateStatus();
+                    if (state.health <= 0) { gameOver('death'); }
+                    return;
+                } else if (state.iq >= 7) {
+                    state.isPostgrad = true;
+                    addLog('📚 你决定考研，希望提升学历。', 'milestone');
+                    tryPostgrad();
+                    state.age += 1;
+                    updateStatus();
+                    if (state.health <= 0) { gameOver('death'); }
+                    return;
+                } else {
+                    addLog('📖 你决定直接参加司考，早日成为律师。', '');
+                    state.careerStatus = 'student';
+                }
+            }
+
+            // 里程碑
+            const MILESTONE_EVENTS = {
+                6: { text: '🏫 你上小学了！背起书包，开始九年义务教育。', effect: { iq: 1, eq: 1 }, tags: ['milestone'] },
+                12: { text: '📚 你升入初中，开始学习《思想品德》和《法律常识》。', effect: { iq: 1, luck: 1 }, tags: ['milestone'] },
+                15: { text: '🎒 你步入高中，班主任说“考上大学你们就轻松了”。你信了。', effect: { iq: 2, health: -1 }, tags: ['milestone'] },
+                18: { text: '🎓 高考！你怀揣梦想走进考场。根据智商和运气，你考上了{university}。', effect: null, tags: ['milestone'], dynamic: true }
+            };
+
+            function handleMilestone(age) {
+                const milestone = MILESTONE_EVENTS[age];
+                if (!milestone) return false;
+                if (state.milestoneTriggered[age]) return false;
+                let text = milestone.text;
+                let effect = milestone.effect ? { ...milestone.effect } : {};
+                if (milestone.dynamic && age === 18) {
+                    let base = state.iq + state.luck;
+                    if (state.birthplace === '北京' || state.birthplace === '上海' || state.birthplace === '广深') {
+                        base += 2 + state.eduBonus;
+                    } else if (state.birthplace === '山河四省') {
+                        base -= 2 - state.eduPenalty;
+                    } else {
+                        base += state.eduBonus;
+                    }
+                    base += rand(0, 2);
+                    let uni = '', bonus = {};
+                    if (base >= 14) { uni = '985 高校'; bonus = { iq: 2, eq: 1, luck: 1 }; }
+                    else if (base >= 10) { uni = '211 高校'; bonus = { iq: 1, eq: 1, luck: 1 }; }
+                    else if (base >= 6) { uni = '普通本科'; bonus = { iq: 1, luck: 1 }; }
+                    else { uni = '专科院校'; bonus = { iq: -1, luck: 1 }; }
+                    state.university = uni;
+                    text = text.replace('{university}', uni);
+                    if (state.birthplace === '山河四省') {
+                        text += '（山河四省考生：卷生卷死，能考上本科已是奇迹）';
+                    } else if (state.birthplace === '北京' || state.birthplace === '上海') {
+                        text += '（一线城市：教育资源丰富，赢在起跑线）';
+                    }
+                    applyEffect(bonus);
+                } else {
+                    applyEffect(effect);
+                }
+                state.milestoneTriggered[age] = true;
+                addLog('🌟 ' + text, 'milestone');
+                updateStatus();
+                if (state.health <= 0) { state.health = 0; updateStatus(); gameOver('death'); return true; }
+                return true;
+            }
+
+            function handleLawyer() {
+                state.lawyerTriggered = true;
+                state.careerStatus = 'employed';
+                addLog('🧑‍💼 实习期满，你正式成为一名执业律师！从此，你的头发和发际线都将献给法律。', 'milestone');
+                applyEffect({ eq: 2, luck: 1, health: -1, wealth: 1 });
+            }
+
+            // ========== 事件库（完整） ==========
+            let eventIdCounter = 0;
+            function createEvent(text, effect, tags, minAge, maxAge, condition, overtime = false, illness = false, trauma = false) {
+                return { id: eventIdCounter++, text, effect, tags, minAge, maxAge, condition: condition || null, overtime, illness, trauma };
+            }
+
+            // ---- 低龄 0-5 ----
+            const EVENTS_0_5 = [
+                createEvent('👶 你抓周抓到法槌，你妈激动地说“以后当大律师！”', { luck: 1 }, ['funny'], 0, 5),
+                createEvent('🍼 你学会的第一个词是“律师”，但你爸让你叫“爸爸”。', { eq: 1 }, ['funny'], 0, 5),
+                createEvent('🧸 你把玩具法庭拆了，你妈说“这孩子有当法官的潜质”。', { iq: 1 }, ['funny'], 0, 5),
+                createEvent('📺 你看《壹号皇庭》学会了一句“我反对”，把全家逗乐了。', { eq: 1, luck: 1 }, ['funny'], 0, 5),
+                createEvent('🎒 你背着小书包去幼儿园，跟小朋友说“我要当律师”。', { iq: 1 }, ['funny'], 0, 5),
+                createEvent('🧩 你拼乐高拼了一个法庭，被告是恐龙，你判它“灭绝”。', { iq: 1, luck: 1 }, ['funny'], 0, 5),
+                createEvent('📖 你妈给你读绘本，你指着“法官”说“这是我同事”。', { eq: 1 }, ['funny'], 0, 5),
+                createEvent('🍭 你用棒棒糖贿赂幼儿园老师，说“这是我的律师费”。', { eq: 1, luck: -1 }, ['funny'], 0, 5),
+                createEvent('🎨 你画了一幅画，标题是“我的梦想法庭”，被贴在墙上。', { iq: 1, luck: 1 }, ['good'], 0, 5),
+                createEvent('🧸 你和小伙伴玩过家家，你非要当“法官”，结果没人陪你玩了。', { eq: -1 }, ['funny'], 0, 5),
+                createEvent('🎈 你在生日宴上说“我以后要当大律师”，亲戚们笑着鼓掌。', { eq: 1, luck: 1 }, ['funny'], 0, 5),
+                createEvent('📚 你开始认字，第一个学会的是“法”字。', { iq: 1 }, ['good'], 0, 5),
+            ];
+
+            // ---- 小学 6-11 ----
+            const EVENTS_6_11 = [
+                createEvent('📚 小学一年级，你举手说“老师，我反对”，全班都愣了。', { iq: 1, eq: -1 }, ['funny'], 6, 11),
+                createEvent('📖 你背《小学生守则》时，悄悄把“不打架”改成了“不殴打当事人”。', { iq: 1 }, ['funny'], 6, 11),
+                createEvent('🏫 你在班会上演讲“我的梦想是当律师”，结果全班哄堂大笑。', { eq: -1, luck: 1 }, ['funny'], 6, 11),
+                createEvent('📝 你帮同学写“状子”告另一个同学抢橡皮，老师哭笑不得。', { eq: 1, iq: 1 }, ['funny'], 6, 11),
+                createEvent('🎒 你偷偷把《民法典》塞进书包，说是“课外书”。', { iq: 1 }, ['funny'], 6, 11),
+                createEvent('📢 你在操场喊“我要上诉”，校长以为你在喊“我要上树”。', { eq: -1, luck: 1 }, ['funny'], 6, 11),
+                createEvent('🧮 数学课学“概率”，你举手说“这不就是胜诉率吗？”。', { iq: 2 }, ['funny'], 6, 11),
+                createEvent('📰 你写作文《我的妈妈》，写成了“我的委托人的家属”。', { eq: 1, luck: -1 }, ['funny'], 6, 11),
+                createEvent('🏆 你参加“普法小卫士”比赛，得了一等奖，奖品是一本《宪法》漫画。', { iq: 1, luck: 1 }, ['good'], 6, 11),
+                createEvent('😅 你上课偷看法律小说，被老师没收，老师说“你太早了”。', { luck: -1, iq: -1 }, ['bad'], 6, 11),
+                createEvent('📚 期末考试，你作文写了“如果我是律师”，得了满分。', { iq: 2, eq: 1 }, ['good'], 6, 11),
+                createEvent('🎻 你妈给你报了钢琴班，你却说“我要学辩护技巧”。', { eq: 1, iq: 1 }, ['funny'], 6, 11),
+                createEvent('🏊 暑假你去学游泳，你爸说“以后掉进法海也能自救”。', { health: 1, luck: 1 }, ['funny'], 6, 11),
+                createEvent('📱 你用手机查“什么叫律师”，结果显示“劝人学法，千刀万剐”。', { iq: 1, luck: -1 }, ['funny'], 6, 11),
+                createEvent('🎮 你玩“逆转裁判”游戏，从此迷上了法庭辩论。', { iq: 1, eq: 1 }, ['good'], 6, 11),
+                createEvent('📖 你在图书馆借了一本《法律的故事》，看得津津有味。', { iq: 1, luck: 1 }, ['good'], 6, 11),
+            ];
+
+            // ---- 初中 12-14 ----
+            const EVENTS_12_14 = [
+                createEvent('📖 政治课学法律，你抢答了所有问题，被老师称为“法条机器”。', { iq: 2, eq: 1 }, ['good'], 12, 14),
+                createEvent('📝 你帮同桌写“抗辩书”反驳老师的不公平批评，结果被叫家长。', { eq: -1, iq: 1 }, ['funny'], 12, 14),
+                createEvent('🎒 你在书包里藏了《刑法》和《民法》，同学以为你在看小说。', { iq: 1 }, ['funny'], 12, 14),
+                createEvent('🏀 体育课打篮球，你犯规后说“我要申请复议”，裁判无语。', { eq: -1, luck: 1 }, ['funny'], 12, 14),
+                createEvent('📱 你刷抖音看到“法外狂徒张三”，突然想转行学法律。', { iq: 1, luck: 1 }, ['funny'], 12, 14),
+                createEvent('📚 你组织了一个“法律兴趣小组”，结果只有你自己参加。', { eq: -1, iq: 1 }, ['funny'], 12, 14),
+                createEvent('📝 你写检查的时候，用了“鉴于”、“根据”、“特此”等词汇，老师说你“有文化”。', { iq: 1 }, ['funny'], 12, 14),
+                createEvent('🎓 你参加模拟法庭，扮演律师，结果把对方“证人”问哭了。', { eq: 1, iq: 2 }, ['good'], 12, 14),
+                createEvent('📖 你背法律条文背到梦里都在念，把室友吓坏了。', { iq: 2, health: -1 }, ['funny'], 12, 14),
+                createEvent('💡 你发现课本里的法律案例有漏洞，你举手指出，老师愣住了。', { iq: 2 }, ['good'], 12, 14),
+                createEvent('📱 你开始用手机查法条，被同学戏称“行走的司法解释”。', { iq: 1, luck: 1 }, ['funny'], 12, 14),
+                createEvent('🎬 你看了《十二怒汉》，觉得律师真是帅呆了。', { eq: 1, iq: 1 }, ['good'], 12, 14),
+            ];
+
+            // ---- 高中 15-17 ----
+            const EVENTS_15_17 = [
+                createEvent('🎒 高中班主任说“考上大学你们就轻松了”，你信了。', { health: -1, luck: 1 }, ['funny'], 15, 17),
+                createEvent('📚 你每天刷五三，做题时总想着“这个案子怎么判”。', { iq: 1, health: -1 }, ['bad'], 15, 17),
+                createEvent('📖 你偷偷看《法学导论》，被老师以为是课外书没收了。', { iq: 1, luck: -1 }, ['funny'], 15, 17),
+                createEvent('🏆 你参加“青少年法律知识竞赛”，拿了个省二等奖。', { iq: 2, luck: 1 }, ['good'], 15, 17),
+                createEvent('📱 你在知乎上回答“学法律是什么体验”，收获了100个赞。', { eq: 1, iq: 1 }, ['funny'], 15, 17),
+                createEvent('😅 你跟同学吹牛说“我以后要进红圈所”，被嘲讽“你先考上大学再说”。', { eq: -1, luck: 1 }, ['funny'], 15, 17),
+                createEvent('📝 你写周记，主题是“我的律师梦”，被班主任推荐到校报。', { eq: 1, iq: 1 }, ['good'], 15, 17),
+                createEvent('🎓 模拟考成绩出来，你成绩不错，你妈说“有望考法学院”。', { luck: 1 }, ['good'], 15, 17),
+                createEvent('📚 你在课桌贴“今日法条背诵”，同学们都以为你在贴咒语。', { iq: 1 }, ['funny'], 15, 17),
+                createEvent('💪 你连续熬夜复习，健康下降，但智商+1', { health: -2, iq: 1 }, ['bad'], 15, 17),
+                createEvent('😴 你上课打瞌睡，梦见自己成了大律师，被老师叫醒时还在喊“反对”。', { eq: -1, luck: 1 }, ['funny'], 15, 17),
+                createEvent('📈 你是山河四省考生，每天刷题到凌晨，感叹“高考比司考还难”。', { health: -2, iq: 2 }, ['bad', 'funny'], 15, 17, () => state.birthplace === '山河四省'),
+                createEvent('🏙️ 你是一线城市考生，教育资源丰富，但竞争同样激烈。', { iq: 1, luck: 1 }, ['funny'], 15, 17, () => ['北京','上海','广深'].includes(state.birthplace)),
+                createEvent('👨‍👩‍👧 你爸妈都是律师，从小耳濡目染，立志接班。', { iq: 1, eq: 1, family: 1 }, ['good'], 15, 17, () => state.hasRelative),
+                createEvent('📱 你刷到“劝人学法千刀万剐”的帖子，你妈说“别看了，快学习”。', { luck: 1 }, ['funny'], 15, 17),
+            ];
+
+            // ---- 大学 18-21 ----
+            const EVENTS_18_21 = [
+                createEvent('🎓 开学第一天，你发现法学院男女比例严重失衡，你陷入了沉思。', { eq: 1 }, ['funny'], 18, 21),
+                createEvent('📚 你的法学教材加起来比你还高，你感叹“劝人学法千刀万剐”。', { health: -1, iq: 1 }, ['funny'], 18, 21),
+                createEvent('📖 你第一次模拟法庭，紧张得把“原告”说成了“圆规”。', { eq: -1, iq: 1 }, ['funny'], 18, 21),
+                createEvent('💑 你谈恋爱了，对象是医学院的，你们互相吐槽对方专业。', { eq: 1, health: -1 }, ['funny'], 18, 21),
+                createEvent('📱 你刷小红书，看到“律师穿搭”，默默下单了西装，花掉半月生活费。', { looks: 1, luck: -1, wealth: -1 }, ['funny'], 18, 21),
+                createEvent('🍻 宿舍夜谈，你吹牛说毕业后要进红圈所，被室友录音留念。', { eq: 1, luck: -1 }, ['funny'], 18, 21),
+                createEvent('📊 你参加辩论赛，拿了最佳辩手，觉得自己已经是半个律师了。', { iq: 2, eq: 1 }, ['good'], 18, 21),
+                createEvent('📚 期末考试前，你通宵复习，结果考场上睡着了。', { health: -2, iq: -1 }, ['bad'], 18, 21),
+                createEvent('📖 你泡在图书馆，旁边情侣卿卿我我，你心中默念“我要考司考”。', { iq: 1, eq: -1 }, ['funny'], 18, 21),
+                createEvent('🎓 大二那年，你决定考研还是出国，纠结了很久。', { luck: 1 }, ['milestone'], 18, 21),
+                createEvent('😅 你第一次写法律文书，把“事实与理由”写成了“故事与借口”。', { iq: -1, eq: 1 }, ['funny'], 18, 21),
+                createEvent('📝 你参加模拟法庭获得“最佳风度奖”，你很高兴。', { eq: 1, luck: 1 }, ['good'], 18, 21),
+                createEvent('📕 你在小红书上发“法学生的一天”，收获1000个赞，成了小网红。', { eq: 1, wealth: 1 }, ['good'], 18, 21),
+                createEvent('😤 你吐槽“法学就业难”，被学院领导看到了，找你谈话。', { luck: -1, eq: -1 }, ['bad'], 18, 21),
+            ];
+
+            // ---- 职场 22+ ----
+            const EVENTS_22_PLUS = [
+                // 原有职场事件
+                createEvent('💼 红圈所实习第一天，合伙人让你改一份200页的尽调报告，今晚要。', { health: -2, iq: 1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed' || state.careerStatus === 'student', true, false),
+                createEvent('🏢 你被派驻到外地项目，住在快捷酒店，连续出差3个月。', { health: -2, looks: -1, wealth: 1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🤝 当事人微信名叫“牛逼大王”，见面时他说“你好我是牛逼大王”。', { eq: -1, luck: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🧑‍⚖️ 开庭时当事人突然说“律师你帮我说话，我请你吃饭”，法官憋笑憋出内伤。', { eq: 1, luck: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📱 半夜两点客户发来60秒语音方阵，问你“律师我能不能把前男友告了”。', { health: -1, eq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('💸 你帮当事人赢了官司，但他付律师费时说“赢了还收钱啊？”。', { luck: -1, eq: -1, wealth: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🎭 当事人找道士在法院门口做法，说“法师保佑，输了算你的”。', { luck: -1, eq: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🏛️ 法官问你“被告偷电瓶车的钱哪去了”，被告说“找小姐了”。', { eq: 1, luck: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📈 你独立接了一个案子，虽然只收了5000块，但很有成就感。', { iq: 1, eq: 1, wealth: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed' || state.careerStatus === 'self', false, false),
+                createEvent('🏆 你被评为“年度最惨律师”，因为连续输了3个案子。', { luck: -2, eq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('💼 你从红圈所离职，决定去摆摊算命，顺便做法律咨询。', { luck: 1, eq: 1, wealth: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed' && !state.hasQuit, false, false),
+                createEvent('📉 律师行业突破90万人，你感慨“卷不动了”。', { health: -1, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🧑‍💻 AI开始写法律文书，你觉得自己要失业了。', { iq: -1, health: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📱 你刷小红书看到“律师穿搭”，默默下单了十套西装，花光一个月工资。', { looks: 1, luck: -1, wealth: -2 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('💅 你看到同事发了“今日份律师加班”，你默默点赞并转发到朋友圈。', { eq: 1, health: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🧘 你决定学习冥想缓解压力，结果在办公室打坐被合伙人看见。', { health: 1, eq: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🏷️ 你给自己贴了“斜杠青年”标签，结果客户问你“你还会算命？”。', { luck: 1, eq: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed' || state.careerStatus === 'self', false, false),
+                createEvent('🎓 你参加了一个“法律人脱口秀”，吐槽了甲方，结果被甲方看到了。', { eq: -2, luck: 1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📧 你收到客户邮件，标题是“紧急”，内容是“您吃饭了吗？”。', { eq: -1, luck: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📞 你被当事人拉进一个群，群里全是他的亲戚，都在问你“能不能告”。', { eq: -1, health: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🎯 你赢了一个标的额很大的案子，但律师费要等半年才给。', { luck: 1, eq: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📝 你写了一份30页的法律意见书，客户说“能不能简化成3页”。', { iq: 1, health: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🧑‍⚖️ 你第一次独立出庭，紧张得忘了说“尊敬的审判长”。', { eq: -1, iq: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📈 你的合伙人夸你“很有律师潜质”，你开心了一整天。', { eq: 2, luck: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('💼 你加班到凌晨，打车回家，司机问“你是程序员吗？”。', { health: -1, eq: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', true, false),
+
+                // 新增加班段子
+                createEvent('📋 凌晨2点，你还在改合同，合伙人发来消息“辛苦了，明天9点前给我”。', { health: -2, iq: 1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('☕ 你已经连续喝了第5杯美式，心跳加速，但案子还没做完。', { health: -2, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('📱 客户在你睡前发来消息“再帮我改一下”，你默默打开电脑。', { health: -1, eq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('💡 周末你本想休息，但一个电话被叫回办公室，团队等你开会。', { health: -1, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('📊 你通宵做了尽调，第二天早上发现报告格式不对，全部重来。', { health: -2, iq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🎯 你中标了一个大项目，但意味着接下来一个月天天加班。', { wealth: 2, health: -3 }, ['good'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('😭 你刷到朋友在国外度假的照片，而你还在办公室吃泡面。', { health: -1, eq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('📉 你加班到半夜，第二天还要早起开庭，你觉得自己像个机器人。', { health: -2, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🎭 你在家庭聚餐时还在回工作消息，被亲戚说“大律师就是忙”。', { eq: -1, health: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', true, false),
+
+                // 刑事辩护相关（重大打击）
+                createEvent('⚖️ 你为一个嫌疑人做无罪辩护，但证据不足，最终被判有罪。你深感无力。', { luck: -2, eq: -2, health: -2 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('💔 你代理的刑事案件当事人被判处死刑，你努力争取死缓但失败。', { luck: -3, health: -3, eq: -2 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('📰 你接手一个轰动全网的冤案，你坚信当事人无罪，但最终改判希望渺茫。', { luck: -2, health: -2, iq: 1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('😢 你为一名未成年人辩护，但他最终被判处重刑，你哭了整整一晚。', { health: -3, eq: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('📉 你在刑事辩护中遭遇伪证陷阱，差一点被吊销执照。', { luck: -3, health: -2 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('😤 你为一个明显无辜的当事人辩护，但法院偏袒对方，你愤怒却无奈。', { eq: -2, health: -2 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+                createEvent('🧑‍⚖️ 你办理一起涉黑案件，受到威胁，但坚持正义，虽然赢了但身心俱疲。', { health: -2, luck: 1, wealth: 2 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false, true),
+
+                // 疾病事件
+                createEvent('🤧 你感冒了，头晕脑胀，工作效率大幅下降。', { health: -2, iq: -1 }, ['bad'], 22, 120, () => state.health <= 4, false, true),
+                createEvent('😷 你得了肺炎，住院一周，健康-3，财富-1（医药费）。', { health: -3, wealth: -1 }, ['bad'], 22, 120, () => state.health <= 3, false, true),
+                createEvent('💊 你胃病犯了，医生说你饮食不规律，建议休养。', { health: -2, luck: -1 }, ['bad'], 22, 120, () => state.health <= 3, false, true),
+                createEvent('🦷 你牙痛难忍，但约了客户，只能忍痛上阵。', { health: -1, eq: -1 }, ['bad'], 22, 120, () => state.health <= 4, false, true),
+                createEvent('🧠 你偏头痛发作，看文件都重影，但还得继续工作。', { health: -2, iq: -1 }, ['bad'], 22, 120, () => state.health <= 3, false, true),
+
+                // 离职后
+                createEvent('🛋️ 你决定当自由律师，在家办公，结果效率更低。', { health: 1, luck: -1, wealth: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'self' || state.hasQuit, false, false),
+                createEvent('📱 你开始在小红书接法律咨询，第一个客户问你“律师可以帮我要回分手费吗”。', { eq: 1, luck: 1, wealth: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'self' || state.hasQuit, false, false),
+                createEvent('🏪 你开了个律所小摊，专门给路人解答法律问题，生意惨淡。', { eq: -1, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'self' || state.hasQuit, false, false),
+                createEvent('🎙️ 你做了个法律播客，粉丝500，其中498个是同行。', { eq: 1, iq: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'self' || state.hasQuit, false, false),
+
+                // 财富事件
+                createEvent('💰 你年终奖拿了6个月工资，财富大增！', { wealth: 3, luck: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📉 你投资股票亏了，财富缩水。', { wealth: -2, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🏠 你咬牙买了房，背上房贷，财富-1，但有了自己的家。', { wealth: -1, health: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🎁 你收到神秘客户的礼物，内含现金，财富+2，但感觉来路不明。', { wealth: 2, luck: -1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📈 你升职加薪了！财富+2，智商+1', { wealth: 2, iq: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+
+                // 健康词缀联动
+                createEvent('🏥 你坚持每年体检，医生说“除了发际线，一切正常”。', { health: 1, luck: 1 }, ['good'], 22, 120, () => state.affixEffects.reduceDeathRisk > 0, false, false),
+                createEvent('🥗 你开始规律饮食，告别外卖，感觉身体轻盈了许多。', { health: 1, eq: 1 }, ['good'], 22, 120, () => state.affixEffects.attr && state.affixEffects.attr.health && state.affixEffects.attr.health > 0, false, false),
+                createEvent('🏃 你坚持健身，肌肉线条出来了，连合伙人都多看了你一眼。', { health: 1, looks: 1 }, ['good'], 22, 120, () => state.affixEffects.attr && state.affixEffects.attr.health && state.affixEffects.attr.health > 0, false, false),
+                createEvent('😴 你开始早睡早起，虽然工作依然很多，但精神好多了。', { health: 1, iq: 1 }, ['good'], 22, 120, () => state.affixEffects.attr && state.affixEffects.attr.health && state.affixEffects.attr.health > 0, false, false),
+                createEvent('🧘 你每天冥想10分钟，焦虑感降低了。', { health: 1, eq: 1 }, ['good'], 22, 120, () => state.affixEffects.attr && state.affixEffects.attr.health && state.affixEffects.attr.health > 0, false, false),
+
+                // 更多小红书/微博梗
+                createEvent('📱 你发小红书“律师的日常”，吐槽甲方，意外火了。', { eq: 1, wealth: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('😭 你看到同行晒年入百万，心理不平衡，健康-1', { health: -1, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🎉 你拿下了一个大客户，财富+3，但连续加班一周。', { wealth: 3, health: -2 }, ['good'], 22, 120, () => state.careerStatus === 'employed', true, false),
+                createEvent('🤦 你开庭时手机响了，铃声是“甲方乙方”，法官瞪了你一眼。', { eq: -1, luck: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('😎 你穿了一身律师袍自拍发朋友圈，被评论“像哈利波特”。', { looks: 1, eq: 1 }, ['funny'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('📢 你在法庭上引用了网络流行语，被对方律师投诉“不严肃”。', { eq: -1, luck: -1 }, ['bad'], 22, 120, () => state.careerStatus === 'employed', false, false),
+                createEvent('🎤 你去参加法律脱口秀，讲了段子“当事人说律师费太贵，我说贵有贵的道理”，全场爆笑。', { eq: 2, luck: 1 }, ['good'], 22, 120, () => state.careerStatus === 'employed', false, false),
+            ];
+
+            // 合并所有事件
+            const EVENT_POOL = [
+                ...EVENTS_0_5,
+                ...EVENTS_6_11,
+                ...EVENTS_12_14,
+                ...EVENTS_15_17,
+                ...EVENTS_18_21,
+                ...EVENTS_22_PLUS,
+            ];
+
+            // ========== 核心循环 ==========
+            function triggerRandomEvent() {
+                if (state.isGameOver) return;
+
+                // 看破红尘触发：40岁以上，traumaCount>=3
+                if (state.redDust && state.age >= 40 && state.traumaCount >= 3 && !state.isGameOver) {
+                    gameOver('monk');
+                    return;
+                }
+
+                // 里程碑
+                const milestoneAges = [6, 12, 15, 18];
+                for (let age of milestoneAges) {
+                    if (state.age === age && !state.milestoneTriggered[age]) {
+                        handleMilestone(age);
+                        state.age += 1;
+                        updateStatus();
+                        if (state.health <= 0) { gameOver('death'); }
+                        return;
+                    }
+                }
+
+                // 22岁选择
+                if (state.age === 22 && !state.choiceMade) {
+                    handleChoice22();
+                    state.age += 1;
+                    updateStatus();
+                    if (state.health <= 0) { gameOver('death'); }
+                    return;
+                }
+
+                // 筛选可用事件
+                let available = EVENT_POOL.filter(e => {
+                    if (state.age < e.minAge || state.age > e.maxAge) return false;
+                    if (state.triggeredEventIds.has(e.id)) return false;
+                    if (e.condition && !e.condition()) return false;
+                    return true;
+                });
+
+                if (available.length === 0) {
+                    available = EVENT_POOL.filter(e => {
+                        if (state.age < e.minAge || state.age > e.maxAge) return false;
+                        if (state.triggeredEventIds.has(e.id)) return false;
+                        return true;
+                    });
+                }
+
+                let event;
+                if (available.length === 0) {
+                    const fallback = EVENT_POOL.filter(e => !state.triggeredEventIds.has(e.id));
+                    if (fallback.length === 0) {
+                        const lastEvent = EVENT_POOL[EVENT_POOL.length - 1];
+                        if (lastEvent) event = lastEvent;
+                        else return;
+                    } else {
+                        event = pick(fallback);
+                    }
+                } else {
+                    event = pick(available);
+                }
+
+                executeEvent(event);
+                state.triggeredEventIds.add(event.id);
+
+                state.age += 1;
+                updateStatus();
+
+                // 健康恢复
+                if (state.affixEffects.healthRegen) {
+                    state.health = clamp(state.health + state.affixEffects.healthRegen, 1, 10);
+                    updateStatus();
+                }
+
+                // 加班惩罚
+                if (event.overtime) {
+                    state.overtimeCount++;
+                    if (state.overtimeCount % 3 === 0) {
+                        applyEffect({ health: -1 });
+                        addLog('⚠️ 长期加班，身体透支，健康-1', 'bad');
+                        updateStatus();
+                    }
+                    if (state.overtimeCount >= 10 && Math.random() < 0.1) {
+                        addLog('💀 连续高强度加班，你感到心脏不适……', 'bad');
+                        applyEffect({ health: -2 });
+                        updateStatus();
+                    }
+                }
+
+                // 重大打击
+                if (event.trauma) {
+                    state.traumaCount++;
+                    addLog(`💔 你经历了一次重大打击（累计${state.traumaCount}次）`, 'bad');
+                }
+
+                // 死亡风险
+                if (state.health <= 0) {
+                    state.health = 0;
+                    updateStatus();
+                    gameOver('death');
+                    return;
+                }
+                let deathRisk = Math.max(0, (state.age - 50) * 0.3 + (10 - state.health) * 0.8);
+                deathRisk = Math.max(0, deathRisk - (state.affixEffects.reduceDeathRisk || 0));
+                if (state.overtimeCount > 5) {
+                    deathRisk += (state.overtimeCount - 5) * 0.5;
+                }
+                if (Math.random() * 100 < deathRisk && state.age > 30) {
+                    gameOver('death');
+                    return;
+                }
+                if (state.age > 75 && Math.random() < 0.03) {
+                    gameOver('normal');
+                    return;
+                }
+                if (state.age > 90) {
+                    gameOver('normal');
+                    return;
+                }
+            }
+
+            function executeEvent(event) {
+                const effect = event.effect || {};
+                applyEffect(effect);
+                let text = event.text;
+                const changes = [];
+                for (const [key, delta] of Object.entries(effect)) {
+                    if (delta > 0) changes.push(`${getAttrLabel(key)} +${delta}`);
+                    else if (delta < 0) changes.push(`${getAttrLabel(key)} ${delta}`);
+                }
+                if (changes.length > 0) {
+                    text += ` <span style="font-size:13px;opacity:0.7;">(${changes.join(', ')})</span>`;
+                }
+                let cls = '';
+                if (event.tags) {
+                    if (event.tags.includes('good')) cls = 'good';
+                    else if (event.tags.includes('bad')) cls = 'bad';
+                    else if (event.tags.includes('funny')) cls = 'funny';
+                }
+                addLog(text, cls);
+                updateStatus();
+
+                if (event.text.includes('从红圈所离职')) {
+                    state.hasQuit = true;
+                    state.careerStatus = 'self';
+                }
+                if (event.text.includes('摆摊算命')) {
+                    state.hasQuit = true;
+                    state.careerStatus = 'self';
+                }
+            }
+
+            function getAttrLabel(key) {
+                const map = { family: '家世', looks: '相貌', iq: '智商', health: '健康', luck: '运气', eq: '情商', wealth: '财富' };
+                return map[key] || key;
+            }
+
+            // ========== 结局系统 ==========
+            const DEATH_MESSAGES = [
+                '😵 长期熬夜+咖啡因中毒，你在写法律意见书时猝死。享年{age}岁。',
+                '💔 当事人把你气得心梗发作，倒在了法庭上。享年{age}岁。',
+                '⚰️ 你因为连续加班72小时，在律所行军床上再也没有醒来。享年{age}岁。',
+                '🕯️ 你终于不用再改合同了。愿天堂没有尽调。享年{age}岁。',
+                '📉 你的健康值归零，律师生涯提前终结。享年{age}岁。',
+                '😂 你在法庭上听到当事人说“我请律师是为了让他帮我说话，不是让他帮我吵架”，笑死了。享年{age}岁。',
+                '💸 你看到律师费发票时，当场昏厥，再也没醒来。享年{age}岁。',
+                '😤 客户对你说“你怎么还没赢？”，你气到脑溢血。享年{age}岁。',
+                '📱 你刷到同行炫耀年入百万的朋友圈，心肌梗塞。享年{age}岁。',
+                '🎭 你在年会上表演脱口秀，吐槽合伙人，被合伙人用眼光杀死。享年{age}岁。',
+                '🧘 你试图用冥想缓解压力，结果灵魂出窍，回不来了。享年{age}岁。',
+                '🍺 你和当事人喝酒，喝到肝硬化。享年{age}岁。',
+                '📚 你被法条砸中头部，昏迷不醒。享年{age}岁。',
+                '💡 你突然想通了一个法律难题，兴奋过度，心脏骤停。享年{age}岁。',
+                '💰 你发现自己的存款不够付医药费，气绝身亡。享年{age}岁。',
+            ];
+
+            const NORMAL_END_MESSAGES = [
+                '🕊️ 你退休了，终于可以不用再回客户消息了。享年{age}岁。',
+                '🌅 你活到了老年，每天在公园里给人免费法律咨询。享年{age}岁。',
+                '🏖️ 你攒够了钱，去海边养老，再也不碰《民法典》。享年{age}岁。',
+                '🍅 你活到了高龄，在自家小院里和孙子玩捉迷藏，倒在番茄架子中，安详离世。享年{age}岁。',
+            ];
+
+            const WEALTH_ENDINGS = [
+                '✈️ 你财富自由，移民海外，在加勒比海的沙滩上晒太阳。享年{age}岁。',
+                '🏡 你买下了一栋别墅，每天在花园里喝茶，享受退休生活。享年{age}岁。',
+                '📈 你炒股炒成了前十大股东，参加股东大会时因过度激动而猝死。享年{age}岁。',
+            ];
+
+            const MONK_ENDING = '🪷 你经历了太多世事沧桑，终于看破红尘，遁入空门。余生青灯古佛，了却尘缘。享年{age}岁。';
+
+            function gameOver(type) {
+                if (state.isGameOver) return;
+                state.isGameOver = true;
+                nextBtn.disabled = true;
+
+                let msg = '';
+                let endType = '';
+
+                if (type === 'monk') {
+                    msg = MONK_ENDING.replace('{age}', state.age);
+                    endType = '🪷 遁入空门';
+                } else if (type === 'death' || type === 'normal') {
+                    if (state.wealth >= 8 && type === 'normal') {
+                        const choice = rand(0, 2);
+                        msg = WEALTH_ENDINGS[choice].replace('{age}', state.age);
+                        endType = '💰 财富自由';
+                    } else if (state.wealth >= 9 && type === 'death' && state.age < 70) {
+                        if (Math.random() < 0.4) {
+                            msg = WEALTH_ENDINGS[2].replace('{age}', state.age);
+                            endType = '📈 股神陨落';
+                        } else {
+                            const template = pick(DEATH_MESSAGES);
+                            msg = template.replace('{age}', state.age);
+                            endType = '💀 猝';
+                        }
+                    } else if (type === 'death') {
+                        const template = pick(DEATH_MESSAGES);
+                        msg = template.replace('{age}', state.age);
+                        endType = '💀 卒';
+                    } else {
+                        const template = pick(NORMAL_END_MESSAGES);
+                        msg = template.replace('{age}', state.age);
+                        endType = '🌅 终';
+                    }
+                }
+
+                addLog('🏁 ' + msg, 'milestone');
+                const finalStats = `家世${state.family} 相貌${state.looks} 智商${state.iq} 健康${state.health} 运气${state.luck} 情商${state.eq} 财富${state.wealth}`;
+                addLog(`📊 最终属性: ${finalStats}`, '');
+                const endDiv = document.createElement('div');
+                endDiv.className = 'ending-box';
+                endDiv.innerHTML = `<div class="big">${endType}</div>
+                                    <div style="margin-top:6px;">${msg}</div>
+                                    <div style="font-size:13px;opacity:0.7;margin-top:8px;">${finalStats}</div>
+                                    <div style="font-size:12px;margin-top:6px;">加班次数: ${state.overtimeCount} | 重大打击: ${state.traumaCount}</div>`;
+                logBox.appendChild(endDiv);
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+
+            // ========== 重置 ==========
+            function resetGame() {
+                state.age = 0;
+                state.family = 5;
+                state.looks = 5;
+                state.iq = 5;
+                state.health = 5;
+                state.luck = 5;
+                state.eq = 5;
+                state.wealth = 5;
+                state.isGameOver = false;
+                state.isStarted = false;
+                state.usedPoints = 0;
+                state.lastEventIndex = -1;
+                state.logEntries = [];
+                state.milestoneTriggered = { 6: false, 12: false, 15: false, 18: false };
+                state.barPassed = false;
+                state.barPassYear = 0;
+                state.lawyerTriggered = false;
+                state.university = '';
+                state.choiceMade = false;
+                state.isAbroad = false;
+                state.isPostgrad = false;
+                state.postgradAttempts = 0;
+                state.postgradPassed = false;
+                state.postgradSchool = '';
+                state.selectedAffixes = [];
+                state.affixEffects = {};
+                state.careerStatus = 'student';
+                state.triggeredEventIds = new Set();
+                state.hasQuit = false;
+                state.birthplace = '普通';
+                state.hasRelative = false;
+                state.eduBonus = 0;
+                state.eduPenalty = 0;
+                state.redDust = false;
+                state.overtimeCount = 0;
+                state.illnessCount = 0;
+                state.traumaCount = 0;
+                selectedAffixIds = [];
+                clearLog();
+                addLog('🎓 欢迎来到律师人生模拟器！');
+                addLog('📌 分配属性点，然后选择词缀，开启你的「法海无涯」之旅');
+                allocatePanel.style.display = 'block';
+                affixPanel.style.display = 'none';
+                actionArea.style.display = 'none';
+                nextBtn.disabled = false;
+                renderAllocate();
+                updateStatus();
+                showRandomTip();
+            }
+
+            // ========== 开始游戏 ==========
+            function startGameAfterAffix() {
+                applyAffixEffects();
+                affixPanel.style.display = 'none';
+                actionArea.style.display = 'flex';
+                allocatePanel.style.display = 'none';
+                state.isStarted = true;
+                state.age = 0;
+                clearLog();
+                addLog('⚖️ 你出生了，律师人生从此开始……', '');
+                addLog('📅 点击「下一年」从1岁开始，体验完整成长线。', 'funny');
+                updateStatus();
+                showRandomTip();
+            }
+
+            function confirmAffix() {
+                if (selectedAffixIds.length !== 3) { alert('请恰好选择3个词缀'); return; }
+                startGameAfterAffix();
+            }
+
+            // ========== 初始化 ==========
+            function init() {
+                renderAllocate();
+                updateStatus();
+                clearLog();
+                addLog('🎓 欢迎来到律师人生模拟器！');
+                addLog('📌 分配属性点，然后选择词缀，开启你的「法海无涯」之旅');
+                refreshAffixes();
+                startBtn.addEventListener('click', function() {
+                    if (state.usedPoints < state.totalPoints) {
+                        alert(`⚠️ 还有 ${state.totalPoints - state.usedPoints} 点未分配，全部加完才能继续！`);
+                        return;
+                    }
+                    allocatePanel.style.display = 'none';
+                    affixPanel.style.display = 'block';
+                    refreshAffixes();
+                });
+                refreshAffixBtn.addEventListener('click', refreshAffixes);
+                confirmAffixBtn.addEventListener('click', confirmAffix);
+                nextBtn.addEventListener('click', function() {
+                    if (state.isGameOver) return;
+                    if (!state.isStarted) return;
+                    triggerRandomEvent();
+                });
+                resetBtn.addEventListener('click', resetGame);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
